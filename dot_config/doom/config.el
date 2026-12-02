@@ -78,24 +78,16 @@
 
 (add-hook 'prog-mode-hook #'rainbow-delimiters-mode)
 
-(setq treesit-language-source-alist
-  '((typescript . ("https://github.com/tree-sitter/tree-sitter-typescript"
-                    "master"
-                    "typescript/src"))
-     (tsx . ("https://github.com/tree-sitter/tree-sitter-typescript"
-              "master"
-              "tsx/src"))))
-
 (after! lsp-cmake
   (setq lsp-cmake-server-command
-    (or (executable-find "cmake-language-server")
-        (expand-file-name "~/.local/bin/cmake-language-server"))))
+        (or (executable-find "cmake-language-server")
+            (expand-file-name "~/.local/bin/cmake-language-server"))))
 
 (after! lsp-clangd
   (add-to-list 'lsp-clients-clangd-args
-    (concat "--query-driver="
-      (expand-file-name "~/.espressif/tools/")
-      "**/*-elf-*")))
+               (concat "--query-driver="
+                       (expand-file-name "~/.espressif/tools/")
+                       "**/*-elf-*")))
 
 ;; --- Claude Code ---
 (use-package! claude-code-ide
@@ -109,7 +101,7 @@
          :desc "Resume session"     "r" #'claude-code-ide-resume))
   :config
   (setq claude-code-ide-cli-path (or (executable-find "claude")
-                                      (expand-file-name "~/.local/bin/claude"))
+                                     (expand-file-name "~/.local/bin/claude"))
         claude-code-ide-terminal-backend 'vterm
         claude-code-ide-use-ide-diff t)
   (claude-code-ide-emacs-tools-setup))
@@ -132,3 +124,49 @@
   (dolist (name '(js-debug-tsx js-debug-ts-node js-debug-node-attach js-debug-chrome))
     (when-let ((cfg (alist-get name dape-configs)))
       (plist-put cfg 'modes (append (plist-get cfg 'modes) '(tsx-ts-mode))))))
+
+(setq doom-variable-pitch-font (font-spec :family "Hack Nerd Font" :size 15))
+
+(use-package! org-modern-indent
+  :defer t
+  :init
+  ;; Depth 90 so it runs after org-indent-mode and org-modern-mode.
+  (add-hook 'org-mode-hook #'org-modern-indent-mode 90))
+
+(after! org
+  (setq org-startup-with-inline-images t
+        org-ellipsis " ▾"
+        org-appear-autolinks t))
+
+(custom-set-faces!
+  '(org-document-title :height 1.6 :weight bold)
+  '(org-level-1 :height 1.35 :weight bold)
+  '(org-level-2 :height 1.2 :weight bold)
+  '(org-level-3 :height 1.1))
+
+(setq markdown-hide-markup t
+      markdown-header-scaling t
+      markdown-fontify-code-blocks-natively t
+      markdown-display-remote-images t
+      markdown-split-window-direction 'right)
+
+(add-hook! 'markdown-mode-hook
+  (when (display-images-p)
+    (markdown-display-inline-images)))
+
+(after! shr
+  (setq shr-use-fonts t
+        shr-max-width 90
+        shr-use-colors nil))
+
+(add-hook! 'writeroom-mode-hook
+  (display-line-numbers-mode (if writeroom-mode -1 1)))
+
+(load! "+mermaid")
+
+(use-package! ox-hugo
+  :after ox)
+
+;; plantuml.jar instalado pelo pacman (pacote `plantuml`); o Doom procura em
+;; ~/.local/share/doom/... por padrão (modules/lang/plantuml/config.el:6)
+(setq plantuml-jar-path "/usr/share/java/plantuml/plantuml.jar")

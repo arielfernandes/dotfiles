@@ -32,7 +32,7 @@
        word-wrap
 
        :emacs
-       (undo +tree)
+       undo
        dired
        electric
        ibuffer
@@ -69,12 +69,12 @@
        (yaml +lsp)
        data
        emacs-lisp
-       (go +lsp)
+       (go +lsp +tree-sitter)
        latex
        markdown
        (org
-        +roam2
-        +hugo
+        +pretty
+        +roam
         +journal
         +gnuplot
         +pandoc
@@ -83,17 +83,19 @@
        (python
         +pyenv
         +lsp
-        +pyright)
+        +pyright
+        +tree-sitter)
        rest
-       (rust +eglot)
+       (rust +lsp +tree-sitter)
        (sh +lsp)
 
        ;; JavaScript / TypeScript / React
        (javascript
-        +lsp)
+        +lsp
+        +tree-sitter)
 
-       (ledger)
-       (php +lsp)
+       ;; (ledger)
+       ;; (php +lsp)
 
        ;; (nix)
        ;; (java +lsp +tree-sitter)

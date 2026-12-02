@@ -57,3 +57,9 @@
 ;; Claude Code integrated into Emacs (uses the logged-in `claude` CLI)
 (package! claude-code-ide
   :recipe (:host github :repo "manzaltu/claude-code-ide.el"))
+
+(package! org-modern-indent
+  :recipe (:host github :repo "jdtsmith/org-modern-indent"))
+
+;; Hugo export (o flag +hugo do :lang org foi removido no Doom 25.04)
+(package! ox-hugo)
