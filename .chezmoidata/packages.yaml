@@ -1,0 +1,28 @@
+# Pacotes instalados automaticamente pelo `chezmoi apply`.
+# Ao editar esta lista, o script .chezmoiscripts/run_onchange_after_install-packages.sh.tmpl
+# roda de novo (chezmoi guarda o hash do script renderizado).
+packages:
+  arch:
+    pacman:
+      # Doom Emacs: LSP
+      - rust-analyzer
+      - gopls
+      - yaml-language-server
+      - bash-language-server
+      # Doom Emacs: formatadores / linters (format +onsave, :checkers)
+      - prettier
+      - python-black
+      - python-pytest
+      - shfmt
+      - shellcheck
+      # Doom Emacs: outros módulos
+      - gnuplot
+      - plantuml
+      - terraform
+      - aspell-pt
+    aur:
+      - ttf-symbola-free  # ttf-symbola baixa do web.archive.org, que dá timeout
+    go:
+      - github.com/fatih/gomodifytags@latest
+      - github.com/cweill/gotests/gotests@latest
+      - github.com/x-motemen/gore/cmd/gore@latest

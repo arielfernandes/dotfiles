@@ -1,0 +1,20 @@
+{{ if eq .chezmoi.osRelease.id "arch" -}}
+#!/bin/bash
+set -euo pipefail
+
+# -Syu (e não só -S): evita instalar contra uma base desatualizada (erro 404 nos mirrors)
+sudo pacman -Syu --needed{{ range .packages.arch.pacman }} {{ . | quote }}{{ end }}
+
+if command -v yay >/dev/null; then
+  yay -S --needed{{ range .packages.arch.aur }} {{ . | quote }}{{ end }}
+else
+  echo "yay não encontrado; pulei AUR:{{ range .packages.arch.aur }} {{ . }}{{ end }}" >&2
+fi
+
+if command -v go >/dev/null; then
+  export GOBIN="$HOME/.local/bin"
+{{- range .packages.arch.go }}
+  go install {{ . | quote }}
+{{- end }}
+fi
+{{ end -}}
