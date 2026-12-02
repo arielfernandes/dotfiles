@@ -1,20 +1,45 @@
-{{ if eq .chezmoi.osRelease.id "arch" -}}
+{{- $family := includeTemplate "os-family" . -}}
 #!/bin/bash
+# Packages listed in .chezmoidata/packages.yaml. Distro family: "{{ $family }}"
 set -euo pipefail
 
-# -Syu (e não só -S): evita instalar contra uma base desatualizada (erro 404 nos mirrors)
+{{ if eq $family "arch" -}}
+# -Syu (not just -S): avoids installing against a stale database (404 errors from mirrors)
 sudo pacman -Syu --needed{{ range .packages.arch.pacman }} {{ . | quote }}{{ end }}
 
 if command -v yay >/dev/null; then
   yay -S --needed{{ range .packages.arch.aur }} {{ . | quote }}{{ end }}
 else
-  echo "yay não encontrado; pulei AUR:{{ range .packages.arch.aur }} {{ . }}{{ end }}" >&2
+  echo "yay not found; skipped AUR:{{ range .packages.arch.aur }} {{ . }}{{ end }}" >&2
 fi
+{{- else if eq $family "debian" -}}
+sudo apt-get update
+sudo apt-get install{{ range .packages.debian.apt }} {{ . | quote }}{{ end }}
+{{- else -}}
+echo "unknown distro (see .chezmoitemplates/os-family); skipped native packages" >&2
+{{- end }}
+
+# --- Distro-independent ---
 
 if command -v go >/dev/null; then
   export GOBIN="$HOME/.local/bin"
-{{- range .packages.arch.go }}
-  go install {{ . | quote }}
+{{- range .packages.common.go }}
+  go install {{ . | quote }} || echo "go install failed: {{ . }}" >&2
 {{- end }}
+else
+  echo "go not found; skipped go install" >&2
 fi
-{{ end -}}
+
+# npm usually comes from nvm, which is not loaded in non-interactive shells
+if ! command -v npm >/dev/null && [ -s "$HOME/.nvm/nvm.sh" ]; then
+  set +u; . "$HOME/.nvm/nvm.sh"; set -u
+fi
+if command -v npm >/dev/null; then
+  # mermaid-cli uses the system Chromium (dot_config/doom/mermaid/puppeteer.json)
+  export PUPPETEER_SKIP_DOWNLOAD=1
+  npm install -g --no-fund --no-audit
+{{- range .packages.common.npm }} {{ . | quote }}{{ end }}
+{{- if eq $family "debian" }}{{ range .packages.debian.npm }} {{ . | quote }}{{ end }}{{ end }}
+else
+  echo "npm not found; skipped:{{ range .packages.common.npm }} {{ . }}{{ end }}" >&2
+fi

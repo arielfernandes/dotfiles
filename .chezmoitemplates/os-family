@@ -1,0 +1,14 @@
+{{- /*
+  Distro family: "arch", "debian" or "" (unknown).
+  Checks ID and ID_LIKE from /etc/os-release, so derivatives map to the right family:
+  Mint/Ubuntu/Pop!_OS -> debian, Manjaro/EndeavourOS -> arch.
+  Usage: {{ $family := includeTemplate "os-family" . }}
+*/ -}}
+{{- $ids := list -}}
+{{- if hasKey .chezmoi "osRelease" -}}
+{{-   $ids = append $ids .chezmoi.osRelease.id -}}
+{{-   if hasKey .chezmoi.osRelease "idLike" -}}
+{{-     $ids = concat $ids (splitList " " .chezmoi.osRelease.idLike) -}}
+{{-   end -}}
+{{- end -}}
+{{- if has "arch" $ids }}arch{{ else if has "debian" $ids }}debian{{ end -}}

@@ -61,5 +61,5 @@
 (package! org-modern-indent
   :recipe (:host github :repo "jdtsmith/org-modern-indent"))
 
-;; Hugo export (o flag +hugo do :lang org foi removido no Doom 25.04)
+;; Hugo export (the +hugo flag of :lang org was removed in Doom 25.04)
 (package! ox-hugo)

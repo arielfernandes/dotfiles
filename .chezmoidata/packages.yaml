@@ -1,6 +1,12 @@
-# Pacotes instalados automaticamente pelo `chezmoi apply`.
-# Ao editar esta lista, o script .chezmoiscripts/run_onchange_after_install-packages.sh.tmpl
-# roda de novo (chezmoi guarda o hash do script renderizado).
+# Packages installed automatically by `chezmoi apply`.
+# Editing this list re-runs .chezmoiscripts/run_onchange_after_install-packages.sh.tmpl
+# (chezmoi stores the hash of the rendered script).
+#
+# Layout:
+#   arch / debian  -> each family's native package manager (see .chezmoitemplates/os-family)
+#   common         -> distro-independent tools (go install, npm -g)
+# New package: if it has the same name on every family via npm/go, put it in
+# `common`; otherwise add it to both families using each distro's package name.
 packages:
   arch:
     pacman:
@@ -9,20 +15,67 @@ packages:
       - gopls
       - yaml-language-server
       - bash-language-server
-      # Doom Emacs: formatadores / linters (format +onsave, :checkers)
+      # Doom Emacs: formatters / linters (format +onsave, :checkers)
       - prettier
       - python-black
       - python-pytest
       - shfmt
       - shellcheck
-      # Doom Emacs: outros módulos
+      # Doom Emacs: other modules
       - gnuplot
       - plantuml
       - terraform
       - aspell-pt
+      # Doom Emacs: core / tools / doctor checks
+      - fd                # faster project file search
+      - sqlite            # :tools lookup (dash-docs)
+      - direnv            # :tools direnv
+      - graphviz          # dot: org-roam graphs, plantuml diagrams
+      - glslang           # :lang cc (GLSL completion)
+      - go                # :lang go tools via `go install` (common.go)
     aur:
-      - ttf-symbola-free  # ttf-symbola baixa do web.archive.org, que dá timeout
-    go:
+      - ttf-symbola-free  # ttf-symbola downloads from web.archive.org, which times out
+
+  # Debian, Ubuntu, Mint, Pop!_OS...
+  debian:
+    apt:
+      # Doom Emacs: LSP
+      - gopls
+      # Doom Emacs: formatters / linters
+      - black
+      - python3-pytest
+      - shfmt
+      - shellcheck
+      # Doom Emacs: other modules
+      - gnuplot
+      - plantuml
+      - aspell-pt-br
+      - fonts-symbola
+      # Doom Emacs: core / tools / doctor checks
+      - fd-find           # binary is `fdfind`; Doom looks for it
+      - sqlite3           # :tools lookup (dash-docs)
+      - direnv            # :tools direnv
+      - graphviz          # dot: org-roam graphs, plantuml diagrams
+      - libxml2-utils     # xmllint, :lang data formatting
+      - glslang-tools     # :lang cc (GLSL completion)
+      - golang-go         # :lang go tools via `go install` (common.go)
+    # no apt package (or only a very old one)
+    npm:
+      - yaml-language-server
+      - bash-language-server
+      - prettier
+    # not in apt, install by hand:
+    #   rust-analyzer -> rustup component add rust-analyzer
+    #   terraform     -> HashiCorp apt repository
+
+  common:
+    go:  # skipped if `go` is missing; a failed install does not stop the script
       - github.com/fatih/gomodifytags@latest
       - github.com/cweill/gotests/gotests@latest
       - github.com/x-motemen/gore/cmd/gore@latest
+      - github.com/jessfraz/dockfmt@latest       # :tools docker formatting (format +onsave)
+    npm:
+      - pyright                     # python +pyright
+      - typescript
+      - typescript-language-server  # javascript +lsp
+      - "@mermaid-js/mermaid-cli"   # +mermaid.el (mmdc)

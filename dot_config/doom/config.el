@@ -167,6 +167,11 @@
 (use-package! ox-hugo
   :after ox)
 
-;; plantuml.jar instalado pelo pacman (pacote `plantuml`); o Doom procura em
-;; ~/.local/share/doom/... por padrão (modules/lang/plantuml/config.el:6)
-(setq plantuml-jar-path "/usr/share/java/plantuml/plantuml.jar")
+;; plantuml.jar from the distro's `plantuml` package; the path differs per distro,
+;; so use the first one that exists. If none does, Doom's default is kept
+;; (~/.local/share/doom/..., modules/lang/plantuml/config.el:6).
+(when-let ((jar (seq-find #'file-exists-p
+                          '("/usr/share/java/plantuml/plantuml.jar" ; Arch
+                            "/usr/share/plantuml/plantuml.jar"))))  ; Debian/Ubuntu/Mint
+  (setq plantuml-jar-path jar
+        org-plantuml-jar-path jar))
